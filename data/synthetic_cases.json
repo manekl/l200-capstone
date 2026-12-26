@@ -1,0 +1,272 @@
+{
+  "dataset_notice": "100% synthetic toy dataset created for educational and demonstration purposes. Contains no real customer, employee, or production data.",
+  "cases": [
+    {
+      "case_number": "CASE-2026-001",
+      "title": "GKE Autopilot node pool scaling failures during peak checkout traffic",
+      "status": "In Progress",
+      "priority": "P1",
+      "created_at": "2026-12-18T14:20:00Z",
+      "updated_at": "2026-12-19T09:45:00Z",
+      "customer": {
+        "name": "Acme Retail Corp",
+        "tier": "Enterprise",
+        "primary_contact": "Jordan Chen (VP of Platform Engineering)"
+      },
+      "gcp_services": [
+        "Google Kubernetes Engine (GKE)",
+        "Compute Engine",
+        "Cloud Monitoring"
+      ],
+      "current_owner": {
+        "name": "Priya Nair",
+        "role": "Cloud Support Engineer (Containers)",
+        "team": "GKE Compute Support"
+      },
+      "tam": {
+        "involved": true,
+        "name": "Alex Rivera",
+        "contributions": [
+          "Joined emergency bridge within 20 minutes and aligned customer SREs with GKE Support.",
+          "Identified regional N2D CPU quota exhaustion in us-central1 and submitted an expedited capacity reservation request.",
+          "Co-authored a temporary multi-zone pod disruption budget workaround to stabilize checkout latency."
+        ]
+      },
+      "root_cause": {
+        "identified": true,
+        "summary": "Regional Compute Engine N2D vCPU quota in us-central1 reached 100% during a flash-sale traffic spike, preventing GKE Autopilot from provisioning new pods. Secondary factor: no regional quota alerting threshold was configured."
+      },
+      "actions_taken": [
+        "Verified GKE Cluster Autoscaler events showing QUOTA_EXCEEDED errors in us-central1.",
+        "Raised N2D vCPU quota by 40% via expedited capacity request coordinated by TAM.",
+        "Shifted 30% of stateless checkout pods to secondary region us-east4 via Global Load Balancer."
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-18T14:20:00Z",
+          "author": "Jordan Chen (Customer)",
+          "role": "Customer",
+          "message": "Urgent P1: Checkout pods are stuck in Pending state in us-central1. We are losing transactions every minute and our leadership is asking for an immediate executive escalation if this is not mitigated in 30 minutes."
+        },
+        {
+          "timestamp": "2026-12-18T14:35:00Z",
+          "author": "Priya Nair (Support)",
+          "role": "Support",
+          "message": "Acknowledged P1. Reviewing GKE cluster events and Cloud Logging now. Seeing scale-up failures tied to regional compute quota."
+        },
+        {
+          "timestamp": "2026-12-18T14:40:00Z",
+          "author": "Alex Rivera (TAM)",
+          "role": "TAM",
+          "message": "Joined the bridge call. Confirmed N2D vCPU quota is at 100% in us-central1. Filing expedited quota increase and guiding customer SREs on temporary traffic shift to us-east4."
+        },
+        {
+          "timestamp": "2026-12-18T16:10:00Z",
+          "author": "Jordan Chen (Customer)",
+          "role": "Customer",
+          "message": "Traffic shift stabilized checkout, thank you Alex and Priya. However, we are still frustrated that we hit a silent quota wall during our biggest sale of the quarter and need a clear post-mortem and prevention plan."
+        },
+        {
+          "timestamp": "2026-12-19T09:45:00Z",
+          "author": "Priya Nair (Support)",
+          "role": "Support",
+          "message": "Quota increase approved and applied. All us-central1 pods are now healthy. Preparing final RCA summary and prevention checklist."
+        }
+      ],
+      "sla_breach_risk": "High"
+    },
+    {
+      "case_number": "CASE-2026-002",
+      "title": "Intermittent BigQuery slot contention and query timeouts on nightly ETL",
+      "status": "Open - Investigating",
+      "priority": "P2",
+      "created_at": "2026-12-17T08:10:00Z",
+      "updated_at": "2026-12-19T11:00:00Z",
+      "customer": {
+        "name": "FinFlow Payments Inc.",
+        "tier": "Enterprise",
+        "primary_contact": "Samira Patel (Head of Data Engineering)"
+      },
+      "gcp_services": [
+        "BigQuery",
+        "Cloud Composer",
+        "Cloud Storage"
+      ],
+      "current_owner": {
+        "name": "Marcus Brooks",
+        "role": "Cloud Support Engineer (Data Analytics)",
+        "team": "BigQuery Core Support"
+      },
+      "tam": {
+        "involved": true,
+        "name": "Devon Park",
+        "contributions": [
+          "Collected INFORMATION_SCHEMA.JOBS_BY_PROJECT telemetry across the last 14 days.",
+          "Recommended separating ad-hoc BI reservations from nightly ETL autoscaling reservations."
+        ]
+      },
+      "root_cause": {
+        "identified": false,
+        "summary": "Under investigation. Initial telemetry shows slot contention peaking at 02:00 UTC when Cloud Composer DAGs overlap with newly added ML feature-engineering jobs, plus unpartitioned scans on a 40 TB ledger table."
+      },
+      "actions_taken": [
+        "Captured BigQuery execution graphs for 12 timed-out jobs.",
+        "Identified 3 high-shuffle JOIN queries lacking clustering keys.",
+        "Requested customer approval to test a dedicated autoscaling reservation pool in staging."
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-17T08:10:00Z",
+          "author": "Samira Patel (Customer)",
+          "role": "Customer",
+          "message": "Our nightly financial reconciliation DAG has timed out 3 nights in a row. Downstream regulatory reports were delayed by 2 hours this morning. Please help us diagnose."
+        },
+        {
+          "timestamp": "2026-12-17T10:00:00Z",
+          "author": "Marcus Brooks (Support)",
+          "role": "Support",
+          "message": "Thanks Samira. Reviewing job IDs from the last 72 hours. I see heavy slot queuing around 02:00 UTC."
+        },
+        {
+          "timestamp": "2026-12-18T15:30:00Z",
+          "author": "Devon Park (TAM)",
+          "role": "TAM",
+          "message": "Analyzed 14-day slot utilization via INFORMATION_SCHEMA. Shared a breakdown showing ad-hoc BI and ML jobs competing with ETL in the same reservation."
+        },
+        {
+          "timestamp": "2026-12-19T11:00:00Z",
+          "author": "Samira Patel (Customer)",
+          "role": "Customer",
+          "message": "Appreciate the quick telemetry analysis. If we miss Monday's regulatory reporting cutoff we will have to escalate to our CRO, so let's validate the reservation split today."
+        }
+      ],
+      "sla_breach_risk": "Medium"
+    },
+    {
+      "case_number": "CASE-2026-003",
+      "title": "VPC Service Controls perimeter blocking Cloud Run access to Secret Manager",
+      "status": "Resolved",
+      "priority": "P3",
+      "created_at": "2026-12-15T11:00:00Z",
+      "updated_at": "2026-12-16T16:20:00Z",
+      "customer": {
+        "name": "MedVault Health Systems",
+        "tier": "Standard",
+        "primary_contact": "Elena Gomez (Cloud Security Architect)"
+      },
+      "gcp_services": [
+        "VPC Service Controls",
+        "Cloud Run",
+        "Secret Manager",
+        "Cloud Audit Logs"
+      ],
+      "current_owner": {
+        "name": "Liam O'Connor",
+        "role": "Cloud Support Engineer (Security & Networking)",
+        "team": "Cloud Security Support"
+      },
+      "tam": {
+        "involved": false,
+        "name": null,
+        "contributions": []
+      },
+      "root_cause": {
+        "identified": true,
+        "summary": "A newly deployed Cloud Run service account was missing from the VPC-SC ingress rule allowlist for Secret Manager in the production perimeter."
+      },
+      "actions_taken": [
+        "Analyzed vpcServiceControlsUniqueIdentifier violations in Cloud Audit Logs.",
+        "Updated Terraform VPC-SC ingress policy to include the new Cloud Run service account principal.",
+        "Validated secret retrieval in staging dry-run perimeter before enforcing in production."
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-15T11:00:00Z",
+          "author": "Elena Gomez (Customer)",
+          "role": "Customer",
+          "message": "Our new Cloud Run microservice is getting PERMISSION_DENIED when reading secrets in staging. Could you help us read the VPC-SC audit log entry?"
+        },
+        {
+          "timestamp": "2026-12-15T13:15:00Z",
+          "author": "Liam O'Connor (Support)",
+          "role": "Support",
+          "message": "Checked the VPC-SC unique ID. The denial is NO_MATCHING_ACCESS_LEVEL because the new service account is not in the ingress rule."
+        },
+        {
+          "timestamp": "2026-12-16T16:20:00Z",
+          "author": "Elena Gomez (Customer)",
+          "role": "Customer",
+          "message": "That fixed it immediately! Everything is working smoothly now. Thank you for the fast turnaround."
+        }
+      ],
+      "sla_breach_risk": "Low"
+    },
+    {
+      "case_number": "CASE-2026-004",
+      "title": "Cloud SQL for PostgreSQL replication lag spikes after schema migration",
+      "status": "Open - Escalated",
+      "priority": "P1",
+      "created_at": "2026-12-18T19:00:00Z",
+      "updated_at": "2026-12-19T10:15:00Z",
+      "customer": {
+        "name": "Orbit Logistics LLC",
+        "tier": "Enterprise",
+        "primary_contact": "Tariq Hassan (Director of Infrastructure)"
+      },
+      "gcp_services": [
+        "Cloud SQL for PostgreSQL",
+        "Cloud Monitoring",
+        "Compute Engine"
+      ],
+      "current_owner": {
+        "name": "Hannah Kim",
+        "role": "Senior Cloud Support Engineer (Databases)",
+        "team": "Cloud SQL Support"
+      },
+      "tam": {
+        "involved": true,
+        "name": "Alex Rivera",
+        "contributions": [
+          "Facilitated executive status updates every 2 hours to customer CTO.",
+          "Engaged Cloud SQL Product Engineering specialist to review WAL generation metrics."
+        ]
+      },
+      "root_cause": {
+        "identified": false,
+        "summary": "Under active investigation with Database Engineering. Suspected cause is an unindexed bulk UPDATE migration generating 8x normal Write-Ahead Log (WAL) volume, saturating read-replica disk IOPS."
+      },
+      "actions_taken": [
+        "Enabled Query Insights and captured pg_stat_replication lag metrics (peaking at 18 minutes).",
+        "Paused non-critical reporting jobs targeting the read replica.",
+        "Testing temporary storage IOPS scale-up on replica instance."
+      ],
+      "timeline": [
+        {
+          "timestamp": "2026-12-18T19:00:00Z",
+          "author": "Tariq Hassan (Customer)",
+          "role": "Customer",
+          "message": "CRITICAL: Our live shipment tracking read-replicas are lagging by 18 minutes. Customers are seeing stale delivery statuses and our support lines are flooded. This is completely unacceptable — we need engineering leadership on this call immediately."
+        },
+        {
+          "timestamp": "2026-12-18T19:20:00Z",
+          "author": "Hannah Kim (Support)",
+          "role": "Support",
+          "message": "Investigating with highest priority. WAL generation surged right after the 18:45 UTC migration job."
+        },
+        {
+          "timestamp": "2026-12-18T20:00:00Z",
+          "author": "Alex Rivera (TAM)",
+          "role": "TAM",
+          "message": "On the bridge with Tariq and CTO. Pulled in Database Engineering specialist and set up 2-hour executive comms cadence."
+        },
+        {
+          "timestamp": "2026-12-19T10:15:00Z",
+          "author": "Tariq Hassan (Customer)",
+          "role": "Customer",
+          "message": "Lag dropped to 4 minutes after pausing reporting, but we are still seeing spikes whenever batch updates run. We need a permanent fix before Monday morning."
+        }
+      ],
+      "sla_breach_risk": "Critical"
+    }
+  ]
+}

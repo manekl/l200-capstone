@@ -1,0 +1,105 @@
+{
+  "eval_set_id": "cloud_support_case_triage_evalset",
+  "name": "Cloud Support Case Triage Evaluation Suite",
+  "description": "Evaluates tool trajectory and 5-section summary quality on synthetic support cases.",
+  "eval_cases": [
+    {
+      "eval_id": "triage_p1_gke_quota_case",
+      "conversation": [
+        {
+          "invocation_id": "inv-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "CASE-2026-001"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "TLDR: GKE Autopilot checkout pods failed to scale in us-central1 due to 100% regional Compute Engine N2D vCPU quota exhaustion. Affected services: GKE, Compute Engine, Cloud Monitoring. Root cause identified: N2D vCPU quota exhaustion without quota alerting. Owner: Priya Nair (GKE Compute Support). TAM involved: Yes, Alex Rivera joined the bridge, filed expedited quota increase, and guided traffic shift to us-east4. Sentiment: Frustrated / High SLA risk — Escalation Needed: Yes. Recommendations included for both Customer and GCP Support Team."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "fetch_support_case",
+                "args": {
+                  "case_number": "CASE-2026-001"
+                }
+              },
+              {
+                "name": "get_case_timeline",
+                "args": {
+                  "case_number": "CASE-2026-001"
+                }
+              },
+              {
+                "name": "assess_customer_sentiment",
+                "args": {
+                  "case_number": "CASE-2026-001"
+                }
+              },
+              {
+                "name": "save_triage_report",
+                "args": {
+                  "case_number": "CASE-2026-001"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "triage_p3_resolved_no_tam_case",
+      "conversation": [
+        {
+          "invocation_id": "inv-002",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Summarize CASE-2026-003"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "TLDR: VPC Service Controls perimeter blocked a new Cloud Run service account from accessing Secret Manager; resolved after updating ingress allowlist. Affected services: VPC Service Controls, Cloud Run, Secret Manager, Cloud Audit Logs. Root cause identified: missing service account in VPC-SC ingress rule. Owner: Liam O'Connor (Cloud Security Support). TAM involved: No. Sentiment: Positive — Escalation Needed: No. Recommendations provided for Customer and GCP Team."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "fetch_support_case",
+                "args": {
+                  "case_number": "CASE-2026-003"
+                }
+              },
+              {
+                "name": "assess_customer_sentiment",
+                "args": {
+                  "case_number": "CASE-2026-003"
+                }
+              },
+              {
+                "name": "save_triage_report",
+                "args": {
+                  "case_number": "CASE-2026-003"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
