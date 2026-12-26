@@ -1,4 +1,4 @@
-"""Typed ADK tools for retrieving synthetic support cases, analyzing sentiment, and saving reports."""
+"""Typed ADK tools for synthetic support case lookup, sentiment analysis, and report saving."""
 
 from __future__ import annotations
 

@@ -30,7 +30,9 @@ class AgentSettings(BaseSettings):
     log_level: str = "INFO"
 
     # Data source (strictly synthetic dataset for public demonstration)
-    synthetic_cases_path: Path = Path(__file__).resolve().parent.parent / "data" / "synthetic_cases.json"
+    synthetic_cases_path: Path = (
+        Path(__file__).resolve().parent.parent / "data" / "synthetic_cases.json"
+    )
 
 
 settings = AgentSettings()

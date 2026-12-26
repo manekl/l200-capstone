@@ -29,7 +29,10 @@ setup_telemetry()
 technical_investigator_agent = LlmAgent(
     name="technical_investigator_agent",
     model=settings.agent_model,
-    description="Analyzes what happened, affected GCP services, root cause, and engineering actions taken.",
+    description=(
+        "Analyzes what happened, affected GCP services, root cause, "
+        "and engineering actions taken."
+    ),
     instruction=(
         "You are a Cloud Support Technical Investigator. Given the user's requested case number "
         "(or active session case {current_case_number?}), call `fetch_support_case` and "
@@ -52,7 +55,10 @@ technical_investigator_agent = LlmAgent(
 ownership_tam_agent = LlmAgent(
     name="ownership_tam_agent",
     model=settings.agent_model,
-    description="Identifies the current case owner and assesses Technical Account Manager (TAM) involvement.",
+    description=(
+        "Identifies the current case owner and assesses Technical Account Manager "
+        "(TAM) involvement."
+    ),
     instruction=(
         "You are a Support Operations Analyst. Given the user's requested case number "
         "(or active session case {current_case_number?}), call `fetch_support_case` to determine:\n"
@@ -73,9 +79,12 @@ ownership_tam_agent = LlmAgent(
 sentiment_escalation_agent = LlmAgent(
     name="sentiment_escalation_agent",
     model=settings.agent_model,
-    description="Evaluates customer sentiment, SLA breach risk, and whether the case requires escalation.",
+    description=(
+        "Evaluates customer sentiment, SLA breach risk, and whether the case "
+        "requires escalation."
+    ),
     instruction=(
-        "You are a Customer Sentiment & Escalation Specialist. Given the user's requested case number "
+        "You are a Customer Sentiment & Escalation Specialist. Given the requested case number "
         "(or active session case {current_case_number?}), call `assess_customer_sentiment` and "
         "`get_case_timeline` to determine:\n"
         "1. Overall customer sentiment label and score.\n"
@@ -93,7 +102,10 @@ sentiment_escalation_agent = LlmAgent(
 
 case_analysis_parallel = ParallelAgent(
     name="case_analysis_parallel",
-    description="Runs technical investigation, ownership/TAM analysis, and sentiment/escalation assessment concurrently.",
+    description=(
+        "Runs technical investigation, ownership/TAM analysis, and sentiment/escalation "
+        "assessment concurrently."
+    ),
     sub_agents=[
         technical_investigator_agent,
         ownership_tam_agent,
@@ -108,7 +120,10 @@ case_analysis_parallel = ParallelAgent(
 recommendations_synthesizer_agent = LlmAgent(
     name="recommendations_synthesizer_agent",
     model=settings.agent_model,
-    description="Synthesizes specialist outputs into a clean 5-section executive triage summary with preventive recommendations.",
+    description=(
+        "Synthesizes specialist outputs into a clean 5-section executive triage summary "
+        "with preventive recommendations."
+    ),
     instruction=(
         "You are a Principal Cloud Support Architect. Combine the three specialist analyses below "
         "into a crisp, executive-ready Markdown report with EXACTLY these 5 sections:\n\n"
@@ -120,12 +135,15 @@ recommendations_synthesizer_agent = LlmAgent(
         "- Current case owner (name, role, team).\n"
         "- Was a TAM involved? If yes, summarize their contribution.\n\n"
         "## 4. Sentiment Assessment & Escalation Decision\n"
-        "- Sentiment label/score, key signals, SLA risk, and a clear **Escalation Needed: Yes/No** verdict.\n\n"
+        "- Sentiment label/score, key signals, SLA risk, and a clear "
+        "**Escalation Needed: Yes/No** verdict.\n\n"
         "## 5. Recommendations to Prevent Recurrence\n"
         "- **For Customer:** 2–3 concrete architectural, monitoring, or operational actions.\n"
-        "- **For GCP / Cloud Support Team:** 2–3 concrete proactive support, quota/capacity, or tooling actions.\n\n"
+        "- **For GCP / Cloud Support Team:** 2–3 concrete proactive support, quota/capacity, "
+        "or tooling actions.\n\n"
         "After drafting the 5-section report, call `save_triage_report` with the case_number, "
-        "full Markdown summary, and boolean escalation_needed flag, then return the final report to the user.\n\n"
+        "full Markdown summary, and boolean escalation_needed flag, then return the final "
+        "report to the user.\n\n"
         "--- Specialist Inputs ---\n"
         "Technical Analysis:\n{technical_analysis}\n\n"
         "Ownership & TAM Analysis:\n{ownership_analysis}\n\n"
@@ -147,7 +165,7 @@ case_triage_pipeline = SequentialAgent(
     name="case_triage_pipeline",
     description=(
         "End-to-end support case triage pipeline: executes parallel technical, ownership/TAM, "
-        "and sentiment analyses, then synthesizes the 5-section report and preventive recommendations."
+        "and sentiment analyses, then synthesizes the 5-section report and recommendations."
     ),
     sub_agents=[
         case_analysis_parallel,
